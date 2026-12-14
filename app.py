@@ -10,6 +10,7 @@ import io
 import base64
 import tempfile
 import time
+import atexit
 from streamlit_option_menu import option_menu
 
 # Configure page settings
@@ -72,6 +73,15 @@ if 'video_capture' not in st.session_state:
 if 'stop_video' not in st.session_state:
     st.session_state.stop_video = False
 
+# Webcams opened in any session. The exit handler runs after Streamlit's sessions
+# are gone, so it releases them from this list instead of st.session_state.
+# cache_resource keeps the list across reruns and registers the handler once.
+@st.cache_resource
+def open_cameras():
+    cameras = []
+    atexit.register(lambda: [camera.release() for camera in cameras])
+    return cameras
+
 def get_image_download_link(img, filename, text):
     buffered = io.BytesIO()
     img.save(buffered, format="PNG")
@@ -100,8 +110,8 @@ def process_frame(frame):
             gender, probability = max(result['gender'].items(), key=lambda x: x[1])
             
             # Create color based on gender and emotion
-            gender_color = (211, 147, 255) if gender == "Male" else (255, 147, 211)
-            
+            gender_color = (211, 147, 255) if gender == "Man" else (255, 147, 211)
+
             emotion_color = {
                 "angry": (255, 0, 0),
                 "disgust": (0, 255, 0),
@@ -144,8 +154,8 @@ def process_image(image):
         # Get the gender with the highest probability
         gender, probability = max(result['gender'].items(), key=lambda x: x[1])
         
-        gender_color = (211, 147, 255) if gender == "Male" else (255, 147, 211)
-        
+        gender_color = (211, 147, 255) if gender == "Man" else (255, 147, 211)
+
         emotion_color = {
             "angry": (255, 0, 0),
             "disgust": (0, 255, 0),
@@ -195,6 +205,7 @@ def video_analysis():
     # Video capture options
     if st.button("Start Webcam"):
         st.session_state.video_capture = cv2.VideoCapture(0)
+        open_cameras().append(st.session_state.video_capture)
     
     # Create placeholder for video feed
     video_placeholder = st.empty()
@@ -321,12 +332,3 @@ elif selected == "About":
     ### Privacy Note:
     All image and video processing is done locally and no data is stored permanently.
     """)
-
-# Cleanup on app exit
-def cleanup():
-    if st.session_state.video_capture is not None:
-        st.session_state.video_capture.release()
-
-# Register cleanup handler
-import atexit
-atexit.register(cleanup)
