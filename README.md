@@ -15,7 +15,7 @@ A Streamlit app that estimates age, gender, emotion and race for each face in a 
 
 | Part | Technology |
 | --- | --- |
-| Language | Python 3.9 to 3.12 (TensorFlow 2.18) |
+| Language | Python 3.12 or 3.13 (TensorFlow 2.22) |
 | UI | Streamlit, streamlit-option-menu |
 | Face analysis | DeepFace with its default OpenCV face detector |
 | Models | TensorFlow / Keras |

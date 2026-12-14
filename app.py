@@ -217,7 +217,7 @@ def video_analysis():
         rgb_frame = cv2.cvtColor(processed_frame, cv2.COLOR_BGR2RGB)
         
         # Display the frame
-        video_placeholder.image(rgb_frame, channels="RGB", use_container_width=True)
+        video_placeholder.image(rgb_frame, channels="RGB", width="stretch")
         
         # Add small delay to reduce CPU usage
         time.sleep(0.1)
@@ -235,13 +235,13 @@ if selected == "Home":
             
             image = Image.open(uploaded_file)
             col1.subheader("Original Image")
-            col1.image(image, use_container_width=True)
+            col1.image(image, width="stretch")
             
             processed_image, results = process_image(image)
             
             if processed_image and results:
                 col2.subheader("Analyzed Image")
-                col2.image(processed_image, use_container_width=True)
+                col2.image(processed_image, width="stretch")
                 
                 st.session_state.history.append({
                     'timestamp': datetime.now(),
@@ -281,7 +281,7 @@ elif selected == "Analysis History":
     else:
         for i, entry in enumerate(reversed(st.session_state.history)):
             with st.expander(f"Analysis {i+1} - {entry['timestamp'].strftime('%Y-%m-%d %H:%M:%S')}"):
-                st.image(entry['processed_image'], caption="Analyzed Image", use_container_width=True)
+                st.image(entry['processed_image'], caption="Analyzed Image", width="stretch")
                 for result in entry['results']:
                     cols = st.columns(4)
                     
